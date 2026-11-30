@@ -5,7 +5,7 @@
 'use strict';
 var path = require('path');
 var EX = require('./expr.js');
-['core', 'content', 'figures', 'figures2', 'content2', 'content3', 'content4', 'content5', 'content6', 'content7', 'content8', 'content9', 'content10', 'content11', 'content12', 'content13', 'content14', 'content15', 'content16', 'content17', 'content18', 'content19', 'content20', 'content21', 'content22', 'content23', 'figures3', 'content24', 'content25', 'content26', 'content27', 'content28', 'content29', 'content30', 'content31', 'content32', 'content33', 'content34', 'content35', 'content36', 'content37', 'content38', 'content39', 'figures4', 'sze1', 'sze2', 'sze3', 'sze4', 'szeen1', 'szeen2', 'szeen3', 'szeen4', 'meres', 'app'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
+['core', 'content', 'figures', 'figures2', 'content2', 'content3', 'content4', 'content5', 'content6', 'content7', 'content8', 'content9', 'content10', 'content11', 'content12', 'content13', 'content14', 'content15', 'content16', 'content17', 'content18', 'content19', 'content20', 'content21', 'content22', 'content23', 'figures3', 'content24', 'content25', 'content26', 'content27', 'content28', 'content29', 'content30', 'content31', 'content32', 'content33', 'content34', 'content35', 'content36', 'content37', 'content38', 'content39', 'content40', 'figures4', 'sze1', 'sze2', 'sze3', 'sze4', 'szeen1', 'szeen2', 'szeen3', 'szeen4', 'meres', 'app'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
 var KO = globalThis.KO, fails = 0, checks = 0;
 function ok(cond, msg) { checks++; if (!cond) { fails++; if (fails <= (+process.env.MAXERR || 25)) console.log('HIBA: ' + msg); } }
 function g(a, b) { while (b) { var t = a % b; a = b; b = t; } return Math.abs(a); }
@@ -1002,6 +1002,41 @@ var verify = {
   },
   racsutak: function (t) { var d = t.data, P = [], i, j; for (i = 0; i <= d.m; i++) { P[i] = []; for (j = 0; j <= d.n; j++) P[i][j] = i === 0 || j === 0 ? 1 : P[i - 1][j] + P[i][j - 1]; } return P[d.m][d.n] === t.answer; },
   linlekepezes: function (t) { var S = t.fig.segs, u = [S[0].x2, S[0].y2], v = [S[1].x2, S[1].y2]; return Math.abs(u[0] * v[1] - u[1] * v[0]) === t.answer && t.answer > 0; },
+  /* ---- 40. csomag ---- */
+  inverzio: function (t) {
+    var p = t.data.p, I = 0; for (var i = 0; i < p.length; i++) for (var j = 0; j < p.length; j++) if (i < j && p[i] > p[j]) I++;
+    return t.data.askSign ? t.answer === (I % 2 ? '−' : '+') : t.answer === I;
+  },
+  metrika: function (t) {
+    var d = t.data, dx = Math.abs(d.P[0] - d.Q[0]), dy = Math.abs(d.P[1] - d.Q[1]);
+    return t.answer === [0, dx + dy, Math.sqrt(dx * dx + dy * dy), Math.max(dx, dy)][d.m];
+  },
+  ketvaltozos: function (t) {
+    var d = t.data;
+    if (d.kind === 0) { var x = 1e-4, y = d.m * x; return Math.abs(d.a * x * y / (x * x + d.b * y * y) - t.answer.n / t.answer.d) < 1e-9; }
+    var F = [function (x, y) { return x * x * y / (x * x + y * y); }, function (x, y) { return x * x * x / (x * x + y * y); }, function (x, y) { return x * y * y / (x * x + y * y); }, function (x, y) { return x * y / (x * x + y * y); }, function (x, y) { return (x * x - y * y) / (x * x + y * y); }, function (x, y) { return x * x * y / (Math.pow(x, 4) + y * y); }, function (x, y) { return (x + y) / (x - y); }];
+    var has = function (f) { var vals = [], r0 = 1e-5, k; for (k = 0; k < 24; k++) { var ph = 0.1 + k * 2 * Math.PI / 24; vals.push(f(r0 * Math.cos(ph), r0 * Math.sin(ph))); } for (k = 1; k <= 3; k++) { var x = k * 1e-3; vals.push(f(x, x * x), f(x, -x * x)); } var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals); return isFinite(mn) && isFinite(mx) && mx - mn < 1e-2; };
+    var want = !d.neg; return has(F[d.ans]) === want && d.oth.every(function (i) { return has(F[i]) !== want; });
+  },
+  momgen: function (t) {
+    var d = t.data, M;
+    if (d.fam === 0) M = function (s) { return Math.exp(d.par.lam * (Math.exp(s) - 1)); };
+    else if (d.fam === 1) M = function (s) { var p = d.par.p[0] / d.par.p[1]; return Math.pow(1 - p + p * Math.exp(s), d.par.n); };
+    else M = function (s) { return d.par.lam / (d.par.lam - s); };
+    var h = 1e-4, m1 = (M(h) - M(-h)) / (2 * h), m2 = (M(h) - 2 * M(0) + M(-h)) / (h * h), v = [m1, m2, m2 - m1 * m1][d.ask];
+    return Math.abs(v - t.answer.n / t.answer.d) < 1e-4 * Math.max(1, Math.abs(v));
+  },
+  specelo: function (t) {
+    var d = t.data, want = [d.k, 2 * d.k, d.k + d.a2, d.k - 1][d.t];
+    if (d.t === 4) return Math.abs(t.answer.n / t.answer.d - d.k / (d.k - 2)) < 1e-12;
+    if (d.t === 0) { var s = 0, N = 4000, seed = 7; var rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; for (var i = 0; i < N; i++) { var y = 0; for (var j = 0; j < d.k; j++) { var u = rnd(), v = rnd(); var z = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); y += z * z; } s += y; } if (Math.abs(s / N - d.k) > 0.25 * Math.sqrt(2 * d.k)) return false; }
+    return t.answer === want;
+  },
+  mesterseges: function (t) {
+    var cons = t.data.cons.map(function (c) { return c.b < 0 ? { op: c.op === '≤' ? '≥' : c.op === '≥' ? '≤' : '=' } : { op: c.op }; });
+    var art = cons.filter(function (c) { return c.op === '≥' || c.op === '='; }).length, sl = cons.filter(function (c) { return c.op === '≤' || c.op === '≥'; }).length;
+    return t.answer === (t.data.askArt ? art : sl);
+  },
   /* ---- 39. csomag ---- */
   sorozatmonoton: function (t) {
     var d = t.data, a = function (n) { return (d.p * n + d.q) / (n + d.d); }, inc = true, dec = true, n;
