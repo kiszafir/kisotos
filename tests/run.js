@@ -5,7 +5,7 @@
 'use strict';
 var path = require('path');
 var EX = require('./expr.js');
-['core', 'content', 'figures', 'figures2', 'content2', 'content3', 'content4', 'content5', 'content6', 'content7', 'content8', 'content9', 'content10', 'content11', 'content12', 'content13', 'content14', 'content15', 'content16', 'content17', 'content18', 'content19', 'content20', 'content21', 'content22', 'content23', 'figures3', 'content24', 'content25', 'content26', 'content27', 'content28', 'content29', 'content30', 'content31', 'content32', 'content33', 'content34', 'content35', 'figures4', 'sze1', 'sze2', 'sze3', 'sze4', 'szeen1', 'szeen2', 'szeen3', 'szeen4', 'meres', 'app'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
+['core', 'content', 'figures', 'figures2', 'content2', 'content3', 'content4', 'content5', 'content6', 'content7', 'content8', 'content9', 'content10', 'content11', 'content12', 'content13', 'content14', 'content15', 'content16', 'content17', 'content18', 'content19', 'content20', 'content21', 'content22', 'content23', 'figures3', 'content24', 'content25', 'content26', 'content27', 'content28', 'content29', 'content30', 'content31', 'content32', 'content33', 'content34', 'content35', 'content36', 'figures4', 'sze1', 'sze2', 'sze3', 'sze4', 'szeen1', 'szeen2', 'szeen3', 'szeen4', 'meres', 'app'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
 var KO = globalThis.KO, fails = 0, checks = 0;
 function ok(cond, msg) { checks++; if (!cond) { fails++; if (fails <= (+process.env.MAXERR || 25)) console.log('HIBA: ' + msg); } }
 function g(a, b) { while (b) { var t = a % b; a = b; b = t; } return Math.abs(a); }
@@ -1002,6 +1002,99 @@ var verify = {
   },
   racsutak: function (t) { var d = t.data, P = [], i, j; for (i = 0; i <= d.m; i++) { P[i] = []; for (j = 0; j <= d.n; j++) P[i][j] = i === 0 || j === 0 ? 1 : P[i - 1][j] + P[i][j - 1]; } return P[d.m][d.n] === t.answer; },
   linlekepezes: function (t) { var S = t.fig.segs, u = [S[0].x2, S[0].y2], v = [S[1].x2, S[1].y2]; return Math.abs(u[0] * v[1] - u[1] * v[0]) === t.answer && t.answer > 0; },
+  /* ---- 36. csomag ---- */
+  metszespont: function (t) {
+    var d = t.data, D = d.a1 * d.b2 - d.a2 * d.b1, x = (d.c1 * d.b2 - d.c2 * d.b1) / D, y = (d.a1 * d.c2 - d.a2 * d.c1) / D;
+    var m = t.answer.replace(/−/g, '-').match(/^\((-?\d+); (-?\d+)\)$/); return !!m && +m[1] === x && +m[2] === y;
+  },
+  egyeneshajlas: function (t) {
+    var d = t.data, tg = Math.abs((d.m2 - d.m1) / (1 + d.m1 * d.m2));
+    if (t.answer === '45°') return Math.abs(tg - 1) < 1e-12;
+    var s = t.answer.replace('tg φ = ', ''), m = s.match(/^\[\[(\d+)\/(\d+)\]\]$/), v = m ? m[1] / m[2] : +s;
+    return Math.abs(v - tg) < 1e-12 && Math.abs(tg - 1) > 1e-12;
+  },
+  tervektor: function (t) { var d = t.data.d; return t.answer === Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]); },
+  tautologia: function (t) {
+    function ev(str, env) {
+      var s = str.replace(/\s+/g, ''), i = 0;
+      function iff() { var a = imp(); while (s[i] === '↔') { i++; var b = imp(); a = a === b; } return a; }
+      function imp() { var a = or(); if (s[i] === '→') { i++; var b = imp(); return !a || b; } return a; }
+      function or() { var a = and(); while (s[i] === '∨') { i++; var b = and(); a = a || b; } return a; }
+      function and() { var a = un(); while (s[i] === '∧') { i++; var b = un(); a = a && b; } return a; }
+      function un() { if (s[i] === '¬') { i++; return !un(); } if (s[i] === '(') { i++; var v = iff(); if (s[i] !== ')') throw new Error('zárójel'); i++; return v; } var c = s[i++]; if (!(c in env)) throw new Error('változó ' + c); return env[c]; }
+      var v = iff(); if (i !== s.length) throw new Error('maradék: ' + s.slice(i)); return v;
+    }
+    function all(f) { for (var k = 0; k < 8; k++) if (!f({ p: !!(k & 1), q: !!(k & 2), r: !!(k & 4) })) return false; return true; }
+    var good;
+    if (t.data.kind === 'taut') good = function (F) { return all(function (e) { return ev(F, e); }); };
+    else good = function (F) { return all(function (e) { return ev(F, e) === ev(t.data.given, e); }); };
+    return good(t.answer) && t.wrongs.every(function (w) { return !good(w.v); });
+  },
+  injszur: function (t) {
+    var m = t.data.map, inj = new Set(m).size === m.length, sur = new Set(m).size === t.data.nB;
+    return t.answer === (inj && sur ? 'bijektív' : inj ? 'injektív, de nem szürjektív' : sur ? 'szürjektív, de nem injektív' : 'se nem injektív, se nem szürjektív');
+  },
+  eulerforma: function (t) {
+    var d = t.data, re = d.r * Math.cos(d.deg * Math.PI / 180), im = d.r * Math.sin(d.deg * Math.PI / 180), R = 0, I = 0;
+    var s = t.answer.replace(/−/g, '-').replace(/\s+/g, ''), rx = /([+-]?)(\d*)(√\(3\))?(i?)/g, m, n = 0;
+    while ((m = rx.exec(s)) && m[0] !== '') { var v = (m[2] ? +m[2] : 1) * (m[3] ? Math.sqrt(3) : 1) * (m[1] === '-' ? -1 : 1); if (!m[2] && !m[3] && !m[4]) return false; if (m[4]) I += v; else R += v; n += m[0].length; }
+    if (s === '0') { R = 0; I = 0; n = 1; }
+    return n === s.length && Math.abs(R - re) < 1e-9 && Math.abs(I - im) < 1e-9;
+  },
+  szakadasfajta: function (t) {
+    var d = t.data, a = d.a, f;
+    if (d.kind === 'rem') f = function (x) { return x === a ? NaN : (x - a) * (x - d.b) / (x - a); };
+    else if (d.kind === 'jump') f = function (x) { return d.k * Math.abs(x - a) / (x - a); };
+    else if (d.kind === 'pole') f = function (x) { return d.c / (d.sq ? (x - a) * (x - a) : (x - a)); };
+    else f = function (x) { return x < a ? d.m * x + d.q : d.m2 * x + d.q2; };
+    var L = f(a - 1e-7), R = f(a + 1e-7), fa = f(a), res;
+    if (Math.abs(L) > 1e5 || Math.abs(R) > 1e5) res = 'másodfajú szakadás (végtelen határérték)';
+    else if (Math.abs(L - R) > 1e-4) res = 'ugrás (elsőfajú, nem megszüntethető)';
+    else if (isFinite(fa) && Math.abs(fa - L) < 1e-4) res = 'folytonos az adott pontban';
+    else res = 'megszüntethető szakadás';
+    return t.answer === res;
+  },
+  ferdeaszimp: function (t) {
+    var d = t.data, f = function (x) { return (d.a * x * x + d.b * x + d.c) / (x - d.d); };
+    if (!/^y = /.test(t.answer)) return false; var g = EX.parse(t.answer.slice(4));
+    return [1e5, -1e5, 1e6].every(function (X) { return Math.abs(f(X) - g(X)) < 1e-3; });
+  },
+  egyuttestabla: function (t) {
+    var d = t.data, P = d.P, sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
+    if (sum(P.map(sum)) !== d.D) return false;
+    if (d.askInd) {
+      var ind = true; P.forEach(function (row, i) { row.forEach(function (v, j) { var px = sum(row) / d.D, py = (P[0][j] + P[1][j]) / d.D; if (Math.abs(v / d.D - px * py) > 1e-12) ind = false; }); });
+      return t.answer === (ind ? 'igen, függetlenek' : 'nem függetlenek');
+    }
+    var m = d.q.replace(/−/g, '-').match(/P\(([XY]) = (-?\d+)\)/), val = +m[2], p;
+    if (m[1] === 'X') p = sum(P[d.xs.indexOf(val)]); else { var j = d.ys.indexOf(val); p = P[0][j] + P[1][j]; }
+    return t.answer.n * d.D === p * t.answer.d;
+  },
+  feltvarhato: function (t) {
+    var d = t.data, row = d.P[d.i], s = 0, w = 0; row.forEach(function (v, j) { s += v; w += v * d.ys[j]; });
+    return s > 0 && Math.abs(t.answer.n / t.answer.d - w / s) < 1e-12;
+  },
+  chte: function (t) {
+    var d = t.data, sd = d.sig * Math.sqrt(d.n);
+    if (d.kind === 0) return Math.abs(+t.answer.replace('−', '-').replace(',', '.') - (d.s - d.n * d.mu) / sd) < 1e-12;
+    if (d.kind === 1) return t.answer === sd;
+    return Math.abs(t.answer.n / t.answer.d - d.sig / Math.sqrt(d.n)) < 1e-12;
+  },
+  nagyszamok: function (t) {
+    var d = t.data, pn = d.p ? d.p[0] * (d.p[1] - d.p[0]) : 1, pd = d.p ? d.p[1] * d.p[1] : 4;
+    var N = pn * d.e[1] * d.e[1] * d.dl[1], Dn = pd * d.e[0] * d.e[0] * d.dl[0], n = t.answer;
+    return n * Dn >= N && (n - 1) * Dn < N;
+  },
+  momentummod: function (t) {
+    var d = t.data, mean = d.xs.reduce(function (a, b) { return a + b; }, 0) / d.xs.length, est = [1 / mean, mean, 2 * mean, 1 / mean][d.m];
+    return Math.abs(t.answer.n / t.answer.d - est) < 1e-12;
+  },
+  vogel: function (t) {
+    var C = t.data.C, pen = function (a) { var s = a.slice().sort(function (x, y) { return x - y; }); return s[1] - s[0]; }, best = -1, who = [];
+    C.forEach(function (row, i) { var p = pen(row); if (p > best) { best = p; who = []; } if (p === best) who.push((i + 1) + '. sor'); });
+    [0, 1, 2].forEach(function (j) { var p = pen(C.map(function (r) { return r[j]; })); if (p > best) { best = p; who = []; } if (p === best) who.push((j + 1) + '. oszlop'); });
+    return who.length === 1 && who[0] === t.answer;
+  },
   /* ---- 35. csomag ---- */
   tizezer: function (t) {
     var d = t.data, s = String(d.n);
