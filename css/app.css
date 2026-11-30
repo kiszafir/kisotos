@@ -36,6 +36,10 @@ body { background: #ECEAE2; }
 /* Keret */
 .top { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 8px; }
+.brand { min-width: 0; }
+.brand .chip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top > .icon-btn { flex-shrink: 0; }
+@media (max-width: 400px) { .top { gap: 8px; padding: 10px 10px; } .brand .chip { max-width: 34vw; } }
 .theme-btn { margin-left: auto; }
 .logo { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; background: var(--hl); color: var(--hl-ink); font-family: 'Caveat', 'Segoe Print', cursive; font-size: 26px; font-weight: 700; line-height: 1; transform: rotate(-4deg); }
 .brand-name { font-family: var(--head); font-size: 1.25em; font-weight: 800; }
