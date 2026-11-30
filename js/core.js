@@ -50,7 +50,7 @@
 
   /* Egy érték megjelenítése a matek-jelölésünkben */
   KO.show = function (v, vtype) {
-    if (vtype === 'frac') return v.d === 1 ? KO.num(v.n) : '[[' + v.n + '/' + v.d + ']]';
+    if (vtype === 'frac') return v.d === 1 ? KO.num(v.n) : (v.n < 0 ? '−[[' + (-v.n) : '[[' + v.n) + '/' + v.d + ']]';
     if (vtype === 'int') return KO.num(v);
     return String(v);
   };

@@ -16,17 +16,17 @@ A betűtípusok a Google Fonts oldaláról töltődnek be. Net nélkül az app a
 | Három hangulat (Felfedező, Tanuló, Fókusz), fehér és fekete mód (a fejlécben egy gombbal váltható), „kevesebb zsúfoltság” mód | kész |
 | Ma, Ösvény, Lecke, Gyakorlás, Tudástérkép, Beállítások képernyő | kész |
 | Telefonon alsó menüs app-nézet, 900 képpont felett asztali nézet oldalsó menüvel | kész |
-| 594 téma leckével, 672 feladatgenerátor (minden feladat új számokkal jön) | kész |
+| 602 téma leckével, 680 feladatgenerátor (minden feladat új számokkal jön) | kész |
 | SZE Matek 1 vizsga (Győr, MSTM001) külön menüpontban: 24 részletes lecke a három mintavizsga anyagából, 33 feladattípus, a három mintavizsga teljes megoldással, és mindig új gyakorló vizsga (100 pont, 8 feladat, pontozással és lépésenkénti megoldással) | kész |
 | Az SZE vizsgafelkészítő teljes angol változata (angol nyelvű képzésekhez): mind a 24 lecke, 33 feladattípus, a három mintavizsga és a gyakorló vizsga angolul, angol jelöléssel (tizedespont, [a, b] intervallum, (x, y) pont); nyelvváltó a hubon, és külön „SZE exam (English)” profil angol felülettel | kész |
-| Ábrák: 287 feladattípusnál rajz a feladat mellett vagy a megoldás után, 244 leckében szemléltető ábra (előjeltábla, értéktáblázat, több grafikon egymás mellett, síkidomok, testek, függvénygrafikonok, számegyenes, Venn-diagram, oszlop- és kördiagram, analóg óra, dobozábra, súlyozott gráf, egységkör, haranggörbe, pöttyös tömb, kockatáblázat, prímtényezős létra, lépcsős sűrűségfüggvény, ferde aszimptota, igazságtáblázat, szögmérő, út–idő grafikon, szakadásos függvény, hőmérő, szimmetriatengelyek, empirikus eloszlásfüggvény) | kész |
+| Ábrák: 286 feladattípusnál rajz a feladat mellett vagy a megoldás után, 244 leckében szemléltető ábra (előjeltábla, értéktáblázat, több grafikon egymás mellett, síkidomok, testek, függvénygrafikonok, számegyenes, Venn-diagram, oszlop- és kördiagram, analóg óra, dobozábra, súlyozott gráf, egységkör, haranggörbe, pöttyös tömb, kockatáblázat, prímtényezős létra, lépcsős sűrűségfüggvény, ferde aszimptota, igazságtáblázat, szögmérő, út–idő grafikon, szakadásos függvény, hőmérő, szimmetriatengelyek, empirikus eloszlásfüggvény) | kész |
 | Telepíthető webapp (kezdőképernyőre tehető, net nélkül is megy), ha https címről fut | kész |
 | Javítás hibatípus szerint (100 nevesített hibatípus), háromlépcsős tipp, lépésenkénti megoldás | kész |
 | Tudásszint témánként, térköz-ismétlés, gyökérok-keresés az előfeltételek között, ajánló | kész |
 | Minden leckében lépésenként kibontható, újragenerálható példa a tipikus hibával és az előfeltétel-leckék linkjével | kész |
 | Felolvasás gomb (a böngésző magyar hangjával, ha van) | kész |
 | Hibajelentés: a feladat azonosítója helyben tárolódik, a Beállításokból kimásolható | kész |
-| Automatikus tesztek: 268 800 legenerált feladat független újraszámolása, képernyők végigjárása | kész |
+| Automatikus tesztek: 272 000 legenerált feladat független újraszámolása, képernyők végigjárása | kész |
 
 ### Témák
 
@@ -93,6 +93,7 @@ js/content35.js   35. csomag: alaki-helyi-valódi érték, tizedes tört osztás
 js/content36.js   36. csomag: két egyenes metszéspontja és hajlásszöge, térbeli távolság, tautológiák, injektív–szürjektív leképezés, Euler-alak, szakadások osztályozása, ferde aszimptota, együttes eloszlás, feltételes várható érték, centrális határeloszlás-tétel, nagy számok törvénye, momentumok módszere, Vogel-módszer
 js/content37.js   37. csomag: írásbeli összeadás és kivonás, aránypár, n-edik gyök, félszögek, indirekt bizonyítás, küszöbindex, Cauchy-sorozatok, Weierstrass-tétel
 js/content38.js   38. csomag: alterek, Laplace-kifejtés, Kronecker–Capelli-tétel, térgörbe sebessége és görbülete, σ-algebra, sűrűségfüggvény konstansa, konvolúció, rendezett minta és hisztogram, torzítatlan és hatásos becslés, próba terjedelme és ereje
+js/content39.js   39. csomag: sorozat monotonitása és korlátossága, torlódási pontok, gyökkritérium, majoráns és minoráns kritérium, deriválhatóság és folytonosság, 0 · ∞ és ∞ − ∞ alakok, Rolle-tétel, trigonometrikus integrálok
 js/sze1.js        SZE Matek 1 vizsga: ösvény, közös segédek, 1. (függvények) és 2. (határérték) feladat anyaga
 js/sze2.js        SZE: 3. (deriválás), 4. (függvényvizsgálat), 5. (érintő, Taylor, numerikus deriválás) feladat
 js/sze3.js        SZE: 6. (integrálás), 7. (integrálási módszerek), 8. (terület, forgástest, numerikus integrálás) feladat

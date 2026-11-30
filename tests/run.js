@@ -5,7 +5,7 @@
 'use strict';
 var path = require('path');
 var EX = require('./expr.js');
-['core', 'content', 'figures', 'figures2', 'content2', 'content3', 'content4', 'content5', 'content6', 'content7', 'content8', 'content9', 'content10', 'content11', 'content12', 'content13', 'content14', 'content15', 'content16', 'content17', 'content18', 'content19', 'content20', 'content21', 'content22', 'content23', 'figures3', 'content24', 'content25', 'content26', 'content27', 'content28', 'content29', 'content30', 'content31', 'content32', 'content33', 'content34', 'content35', 'content36', 'content37', 'content38', 'figures4', 'sze1', 'sze2', 'sze3', 'sze4', 'szeen1', 'szeen2', 'szeen3', 'szeen4', 'meres', 'app'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
+['core', 'content', 'figures', 'figures2', 'content2', 'content3', 'content4', 'content5', 'content6', 'content7', 'content8', 'content9', 'content10', 'content11', 'content12', 'content13', 'content14', 'content15', 'content16', 'content17', 'content18', 'content19', 'content20', 'content21', 'content22', 'content23', 'figures3', 'content24', 'content25', 'content26', 'content27', 'content28', 'content29', 'content30', 'content31', 'content32', 'content33', 'content34', 'content35', 'content36', 'content37', 'content38', 'content39', 'figures4', 'sze1', 'sze2', 'sze3', 'sze4', 'szeen1', 'szeen2', 'szeen3', 'szeen4', 'meres', 'app'].forEach(function (f) { require(path.join(__dirname, '..', 'js', f + '.js')); });
 var KO = globalThis.KO, fails = 0, checks = 0;
 function ok(cond, msg) { checks++; if (!cond) { fails++; if (fails <= (+process.env.MAXERR || 25)) console.log('HIBA: ' + msg); } }
 function g(a, b) { while (b) { var t = a % b; a = b; b = t; } return Math.abs(a); }
@@ -1002,6 +1002,60 @@ var verify = {
   },
   racsutak: function (t) { var d = t.data, P = [], i, j; for (i = 0; i <= d.m; i++) { P[i] = []; for (j = 0; j <= d.n; j++) P[i][j] = i === 0 || j === 0 ? 1 : P[i - 1][j] + P[i][j - 1]; } return P[d.m][d.n] === t.answer; },
   linlekepezes: function (t) { var S = t.fig.segs, u = [S[0].x2, S[0].y2], v = [S[1].x2, S[1].y2]; return Math.abs(u[0] * v[1] - u[1] * v[0]) === t.answer && t.answer > 0; },
+  /* ---- 39. csomag ---- */
+  sorozatmonoton: function (t) {
+    var d = t.data, a = function (n) { return (d.p * n + d.q) / (n + d.d); }, inc = true, dec = true, n;
+    for (n = 1; n < 400; n++) { if (a(n + 1) <= a(n)) inc = false; if (a(n + 1) >= a(n)) dec = false; }
+    if (d.kind === 0) return t.answer === (inc ? 'szigorúan monoton növő' : dec ? 'szigorúan monoton csökkenő' : '?');
+    if (d.kind === 1) return Math.abs(t.answer.n / t.answer.d - a(1)) < 1e-12 && (inc || dec);
+    return Math.abs(a(1e7) - t.answer) < 1e-5;
+  },
+  torlodasi: function (t) {
+    var d = t.data, a = function (n) { return d.q + d.p * (d.cosv ? Math.round(Math.cos(n * Math.PI / 2)) : (n % 2 ? -1 : 1)) + d.c / n; }, S = {};
+    for (var n = 1e6; n < 1e6 + 40; n++) S[Math.round(a(n) * 1000) / 1000] = 1;
+    var pts = Object.keys(S).map(Number).sort(function (x, y) { return x - y; });
+    if (d.askSup) return t.answer === pts[pts.length - 1];
+    return t.answer === '{' + pts.map(function (v) { return v < 0 ? '−' + (-v) : String(v); }).join('; ') + '}';
+  },
+  gyokkrit: function (t) {
+    var d = t.data, N = d.t === 0 ? 1e9 : 1e8, an = d.t === 0 ? (d.a * N + d.b) / (d.c * N + d.d) : Math.exp((d.L.n > d.L.d ? N * Math.log(d.B) - d.k * Math.log(N) : d.k * Math.log(N) - N * Math.log(d.B)) / N);
+    var L = an; if (Math.abs(L - d.L.n / d.L.d) > 1e-3) return false;
+    if (d.askL) return Math.abs(t.answer.n / t.answer.d - L) < 1e-3;
+    return t.answer === (L < 1 - 1e-6 ? 'konvergens' : L > 1 + 1e-6 ? 'divergens' : 'a gyökkritérium nem dönt');
+  },
+  osszehasonlito: function (t) {
+    var F = { n2k: function (n, k) { return 1 / (n * n + k); }, n32: function (n, k) { return 1 / (n * Math.sqrt(n) + k); }, geo: function (n, k) { return 1 / (Math.pow(k, n) + n); }, n3: function (n, k) { return n / (n * n * n + k); }, nk: function (n, k) { return 1 / (n + k); }, sq: function (n, k) { return 1 / Math.sqrt(n + k); }, lin: function (n, k) { return 1 / (k * n - 1); }, quad: function (n, k) { return n / (n * n + k); }, ln: function (n, k) { return Math.log(n + k) / n; } };
+    var conv = function (it) { var f = F[it.t], N = 1e5, a1 = f(N, it.k), a2 = f(2 * N, it.k); if (a2 === 0) return true; var p = Math.log(a1 / a2) / Math.LN2; return p > 1.2; };
+    var d = t.data, want = !d.neg; return conv(d.ans) === want && d.items.every(function (it) { return conv(it) !== want; });
+  },
+  derivalhato: function (t) {
+    var d = t.data, a = d.a, h = 1e-6, f;
+    if (d.kind < 2) { var m = t.data.kind === 0 ? t.answer : 2 * a, b = d.kind === 1 ? t.answer : -a * a; f = function (x) { return x < a ? x * x : m * x + b; }; }
+    else f = [function (x) { return Math.abs(x - a); }, function (x) { return (x - a) * Math.abs(x - a); }, function (x) { return x === a ? 0 : Math.abs(x - a) / (x - a); }, function (x) { return Math.cbrt(x - a); }][d.t];
+    var hc = 1e-12, cont = Math.abs(f(a - hc) - f(a)) < 1e-3 && Math.abs(f(a + hc) - f(a)) < 1e-3, dl = (f(a) - f(a - h)) / h, dr = (f(a + h) - f(a)) / h, diff = cont && Math.abs(dl - dr) < 1e-3 && Math.abs(dl) < 1e3;
+    if (d.kind < 2) return diff;
+    return t.answer === (diff ? 'folytonos és deriválható' : cont ? 'folytonos, de nem deriválható' : 'nem folytonos (így nem is deriválható)');
+  },
+  kritikusalak: function (t) {
+    var d = t.data, X = 1e6, v;
+    if (d.t === 0) v = X * Math.sin(d.a / (d.b * X)); else if (d.t === 1) v = X * Math.expm1(d.a / (d.b * X)); else if (d.t === 2) v = d.a * X / (Math.sqrt(X * X + d.a * X) + X); else if (d.t === 3) v = (d.a - d.b) * X / (Math.sqrt(X * X + d.a * X) + Math.sqrt(X * X + d.b * X)); else { var x = 1e-9; v = Math.pow(x, d.b) * Math.log(x); }
+    return Math.abs(v - t.answer.n / t.answer.d) < 1e-4;
+  },
+  rolle: function (t) {
+    var d = t.data, f = function (x) { return d.cs[0] + d.cs[1] * x + d.cs[2] * x * x + d.cs[3] * x * x * x; }, df = function (x) { return d.cs[1] + 2 * d.cs[2] * x + 3 * d.cs[3] * x * x; }, xi = t.answer.n / t.answer.d;
+    return Math.abs(f(d.lo) - f(d.hi)) < 1e-9 && xi > d.lo && xi < d.hi && Math.abs(df(xi)) < 1e-9 && t.wrongs.every(function (w) { var x = w.v.n / w.v.d; return !(x > d.lo && x < d.hi && Math.abs(df(x)) < 1e-9); });
+  },
+  trigint: function (t) {
+    var d = t.data, m = d.math, up = /\^\(π\) /.test(m) ? Math.PI : /\^\(π\/2\) /.test(m) ? Math.PI / 2 : NaN, g;
+    var k = (m.match(/\((\d*)x\)/) || [0, '1'])[1] || '1'; k = +k;
+    if (d.t === 0) g = /sin\^2/.test(m) ? function (x) { return Math.pow(Math.sin(k * x), 2); } : function (x) { return Math.pow(Math.cos(k * x), 2); };
+    else if (d.t === 1) g = function (x) { return Math.sin(x) * Math.cos(x); };
+    else if (d.t === 2) g = function (x) { return Math.sin(k * x); };
+    else g = /sin\^3/.test(m) ? function (x) { return Math.pow(Math.sin(x), 3); } : function (x) { return Math.pow(Math.cos(x), 3); };
+    var N = 20000, h = up / N, s = 0; for (var i = 0; i < N; i++) s += g((i + 0.5) * h) * h;
+    var val = function (str) { var mm = str.match(/^\[\[(\d*)π\/(\d+)\]\]$/); if (mm) return (mm[1] ? +mm[1] : 1) * Math.PI / +mm[2]; if (str === 'π') return Math.PI; mm = str.match(/^\[\[(\d+)\/(\d+)\]\]$/); if (mm) return mm[1] / mm[2]; return +str; };
+    return Math.abs(val(t.answer) - s) < 1e-6 && t.wrongs.every(function (w) { return Math.abs(val(w.v) - s) > 1e-6; });
+  },
   /* ---- 38. csomag ---- */
   alter: function (t) {
     function isSub(it) {
